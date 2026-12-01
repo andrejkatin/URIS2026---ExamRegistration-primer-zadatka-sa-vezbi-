@@ -1,0 +1,6 @@
+@URIS2026_ExamRegistration_HostAddress = http://localhost:5012
+
+GET {{URIS2026_ExamRegistration_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,1 @@
+Pre svakog zadatka pročitaj AGENTS.md u korenu repozitorijuma i pridržavaj se njegovih pravila.
