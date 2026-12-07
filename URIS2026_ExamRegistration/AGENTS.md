@@ -12,8 +12,9 @@ Kod i nazivi su na engleskom, komentari i objašnjenja na srpskom.
 
 ## Izvor istine
 - Model je opisan u Docs/model.md. Slika Docs/model.png je samo ulaz.
+- Endpointi, DTO objekti za zahteve i odgovore i statusni kodovi opisani su u Docs/api.md. <!-- novo -->
 - Ako se slika i Docs/model.md razlikuju, važi Docs/model.md.
-- Nazive klasa i polja koristi tačno onako kako su napisani u Docs/model.md.
+- Nazive klasa, polja i metoda koristi tačno onako kako su napisani u Docs/. <!-- izmenjeno -->
 
 ## Granice servisa
 - Ovaj projekat je samo servis ExamRegistration.
@@ -24,7 +25,7 @@ Kod i nazivi su na engleskom, komentari i objašnjenja na srpskom.
 ## Struktura projekta
 - Controllers/: HTTP ulaz, bez logike
 - DTOs/: objekti za razmenu preko API-ja
-- Services/: poslovna logika
+- Services/: poslovna logika i servisi za Student i Subject <!-- izmenjeno -->
 - Repositories/: pristup podacima
 - Models/: koren agregata i vrednosni objekti
 - Docs/: model i dokumentacija
@@ -48,17 +49,32 @@ Kod i nazivi su na engleskom, komentari i objašnjenja na srpskom.
 - StudentDTO sadrži IndexNumber, a SubjectDTO sadrži SubjectCode. Nijedan od njih ne sadrži svoj Id.
 - ExamRegistrationDTO sadrži RegistrationDate, Student (StudentDTO), Subject (SubjectDTO) i Status (ExamRegistrationStatusDTO).
 - ExamRegistrationDTO ne sadrži ExamRegistrationId.
-- DTO polja i tipovi prate Docs/model.md. Ne dodaj polja koja nisu navedena.
+- Pored njih postoje samo ExamRegistrationCreateDTO i ExamRegistrationConfirmationDTO, sa poljima iz Docs/api.md. <!-- novo -->
+- DTO polja i tipovi prate Docs/model.md i Docs/api.md. Ne dodaj polja koja nisu navedena. <!-- izmenjeno -->
 - DTO ne referencira klase iz Models/.
 
-## Postupak za kreiranje modela i DTO objekata
-1. Pročitaj Docs/model.md.
+## Pravila za slojeve <!-- novo -->
+- Svaki sloj zavisi samo od interfejsa sloja ispod sebe. Zavisnosti se dobijaju kroz konstruktor. <!-- novo -->
+- Controllers/: prima zahtev, poziva IExamRegistrationService i vraća statusni kod iz Docs/api.md. Ne sadrži logiku i ne poziva repozitorijum direktno. <!-- novo -->
+- Services/: ExamRegistrationService proverava da student i predmet postoje, mapira DTO i model i poziva repozitorijum. <!-- novo -->
+- Student i predmet se dohvataju samo po StudentId i SubjectId, preko IStudentService i ISubjectService. Nikad ih ne traži po IndexNumber ni SubjectCode. <!-- novo -->
+- Student (StudentDTO) i Subject (SubjectDTO) u odgovorima se popunjavaju pozivom tih servisa, po StudentId i SubjectId iz modela. <!-- novo -->
+- ExamRegistrationId se postavlja u ExamRegistrationService pri kreiranju, metodom Guid.NewGuid(). <!-- novo -->
+- Repositories/: radi samo sa klasama iz Models/. Ne zna za DTO. <!-- novo -->
+- Podaci se za sada čuvaju u in-memory listi. Repozitorijum se registruje kao Singleton. <!-- novo -->
+- Za Student i Subject za sada postoje samo mock implementacije (StudentMockService, SubjectMockService) sa in-memory listom. Ne koristi HttpClient. <!-- novo -->
+- Sve metode repozitorijuma, servisa i kontrolera su sinhrone: ne vraćaju Task, nemaju sufiks Async i ne koriste async, await ni Task.Run. <!-- novo -->
+- Ne menjaj interfejse koje je napisao čovek. Ako interfejs nije dovoljan, pitaj. <!-- novo -->
+
+## Postupak za novu funkcionalnost <!-- izmenjeno -->
+1. Pročitaj Docs/model.md i Docs/api.md. <!-- izmenjeno -->
 2. Ispiši plan sa tačnim spiskom fajlova i sačekaj potvrdu.
-3. Kreiraj ExamRegistration i ExamRegistrationStatusVO u Models/ prema modelu.
-4. Kreiraj DTO klase u DTOs/ prema pravilima za DTO.
-5. Proveri da u DTOs/ nema sufiksa VO, da nijedna klasa nema polje koje nije u modelu i da se projekat builduje.
+3. Implementiraj samo slojeve navedene u zadatku. <!-- izmenjeno -->
+4. Proveri da nema polja van modela, da kontroler ne sadrži logiku i da se projekat builduje. <!-- izmenjeno -->
+5. Navedi spisak fajlova koje si kreirao ili izmenio. <!-- izmenjeno -->
 
 ## Zabrane
 - Ne pokreći git commit ni git push.
-- Ne piši poslovnu logiku, kontrolere, repozitorijume ni bazu na ovim vežbama.
+- Ne dodaj Entity Framework, bazu podataka ni HttpClient na ovim vežbama. <!-- izmenjeno -->
 - Ne menjaj .sln ni .csproj bez izričitog zahteva. 
+ 
