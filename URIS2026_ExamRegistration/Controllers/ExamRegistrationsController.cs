@@ -16,60 +16,60 @@ namespace URIS2026_ExamRegistration.Controllers
         }
 
         [HttpGet]
-        public ActionResult<IEnumerable<ExamRegistrationDTO>> GetAll()
+        public async Task<ActionResult<IEnumerable<ExamRegistrationDTO>>> GetAll()
         {
-            return Ok(_examRegistrationService.GetAll());
+            return Ok(await _examRegistrationService.GetAll());
         }
 
         [HttpGet("{id:guid}")]
-        public ActionResult<ExamRegistrationDTO> GetById(Guid id)
+        public async Task<ActionResult<ExamRegistrationDTO>> GetById(Guid id)
         {
-            var examRegistration = _examRegistrationService.GetById(id);
+            var examRegistration = await _examRegistrationService.GetById(id);
             return examRegistration is null ? NotFound() : Ok(examRegistration);
         }
 
         [HttpPost]
-        public ActionResult<ExamRegistrationDTO> Create([FromBody] ExamRegistrationCreateDTO examRegistration)
+        public async Task<ActionResult<ExamRegistrationDTO>> Create([FromBody] ExamRegistrationCreateDTO examRegistration)
         {
-            if (!_examRegistrationService.ReferencesExist(examRegistration.StudentId, examRegistration.SubjectId))
+            if (!await _examRegistrationService.ReferencesExist(examRegistration.StudentId, examRegistration.SubjectId))
             {
                 return BadRequest();
             }
 
-            var id = _examRegistrationService.Add(examRegistration);
-            var createdRegistration = _examRegistrationService.GetById(id)
+            var id = await _examRegistrationService.Add(examRegistration);
+            var createdRegistration = await _examRegistrationService.GetById(id)
                 ?? throw new InvalidOperationException("The created exam registration could not be retrieved.");
 
             return CreatedAtAction(nameof(GetById), new { id }, createdRegistration);
         }
 
         [HttpPut("{id:guid}")]
-        public ActionResult<ExamRegistrationConfirmationDTO> Update(
+        public async Task<ActionResult<ExamRegistrationConfirmationDTO>> Update(
             Guid id,
             [FromBody] ExamRegistrationCreateDTO examRegistration)
         {
-            if (!_examRegistrationService.ReferencesExist(examRegistration.StudentId, examRegistration.SubjectId))
+            if (!await _examRegistrationService.ReferencesExist(examRegistration.StudentId, examRegistration.SubjectId))
             {
                 return BadRequest();
             }
 
-            var confirmation = _examRegistrationService.Update(id, examRegistration);
+            var confirmation = await _examRegistrationService.Update(id, examRegistration);
             return confirmation is null ? NotFound() : Ok(confirmation);
         }
 
         [HttpPatch("{id:guid}/status")]
-        public ActionResult<ExamRegistrationConfirmationDTO> UpdateStatus(
+        public async Task<ActionResult<ExamRegistrationConfirmationDTO>> UpdateStatus(
             Guid id,
             [FromBody] ExamRegistrationStatusDTO status)
         {
-            var confirmation = _examRegistrationService.UpdateStatus(id, status);
+            var confirmation = await _examRegistrationService.UpdateStatus(id, status);
             return confirmation is null ? NotFound() : Ok(confirmation);
         }
 
         [HttpDelete("{id:guid}")]
-        public ActionResult<ExamRegistrationConfirmationDTO> Delete(Guid id)
+        public async Task<ActionResult<ExamRegistrationConfirmationDTO>> Delete(Guid id)
         {
-            var confirmation = _examRegistrationService.Delete(id);
+            var confirmation = await _examRegistrationService.Delete(id);
             return confirmation is null ? NotFound() : Ok(confirmation);
         }
     }

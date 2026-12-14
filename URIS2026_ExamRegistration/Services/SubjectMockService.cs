@@ -11,12 +11,14 @@ namespace URIS2026_ExamRegistration.Services
             (Guid.Parse("cccccccc-cccc-cccc-cccc-cccccccccccc"), new SubjectDTO { SubjectCode = "OOP" })
         ];
 
-        public SubjectDTO? GetById(Guid subjectId)
+        public Task<SubjectDTO?> GetById(Guid subjectId)
         {
-            return _subjects
+            var subject = _subjects
                 .Where(subject => subject.Id == subjectId)
                 .Select(subject => subject.Subject)
                 .FirstOrDefault();
+
+            return Task.FromResult(subject);
         }
     }
 }

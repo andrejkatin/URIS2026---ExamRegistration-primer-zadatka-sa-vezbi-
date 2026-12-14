@@ -1,1 +1,1 @@
-Pre svakog zadatka pročitaj AGENTS.md u korenu repozitorijuma i pridržavaj se njegovih pravila.
+Pre svakog zadatka pročitaj URIS2026_ExamRegistration/AGENTS.md i pridržavaj se njegovih pravila. Putanje u AGENTS.md (Docs/, Models/, Services/ i ostale) su relativne u odnosu na folder URIS2026_ExamRegistration.

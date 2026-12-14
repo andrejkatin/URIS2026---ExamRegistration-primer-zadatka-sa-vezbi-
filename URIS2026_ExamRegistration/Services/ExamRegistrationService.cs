@@ -20,20 +20,26 @@ namespace URIS2026_ExamRegistration.Services
             _subjectService = subjectService;
         }
 
-        public IEnumerable<ExamRegistrationDTO> GetAll()
+        public async Task<IEnumerable<ExamRegistrationDTO>> GetAll()
         {
-            return _repository.GetAll().Select(ToDTO).ToList();
+            var registrations = new List<ExamRegistrationDTO>();
+            foreach (var examRegistration in _repository.GetAll())
+            {
+                registrations.Add(await ToDTO(examRegistration));
+            }
+
+            return registrations;
         }
 
-        public ExamRegistrationDTO? GetById(Guid id)
+        public async Task<ExamRegistrationDTO?> GetById(Guid id)
         {
             var examRegistration = _repository.GetById(id);
-            return examRegistration is null ? null : ToDTO(examRegistration);
+            return examRegistration is null ? null : await ToDTO(examRegistration);
         }
 
-        public Guid Add(ExamRegistrationCreateDTO examRegistration)
+        public async Task<Guid> Add(ExamRegistrationCreateDTO examRegistration)
         {
-            if (!ReferencesExist(examRegistration.StudentId, examRegistration.SubjectId))
+            if (!await ReferencesExist(examRegistration.StudentId, examRegistration.SubjectId))
             {
                 throw new ArgumentException("The referenced student or subject does not exist.", nameof(examRegistration));
             }
@@ -51,7 +57,7 @@ namespace URIS2026_ExamRegistration.Services
             return model.ExamRegistrationId;
         }
 
-        public ExamRegistrationConfirmationDTO? Update(Guid id, ExamRegistrationCreateDTO examRegistration)
+        public async Task<ExamRegistrationConfirmationDTO?> Update(Guid id, ExamRegistrationCreateDTO examRegistration)
         {
             var existing = _repository.GetById(id);
             if (existing is null)
@@ -59,7 +65,7 @@ namespace URIS2026_ExamRegistration.Services
                 return null;
             }
 
-            if (!ReferencesExist(examRegistration.StudentId, examRegistration.SubjectId))
+            if (!await ReferencesExist(examRegistration.StudentId, examRegistration.SubjectId))
             {
                 throw new ArgumentException("The referenced student or subject does not exist.", nameof(examRegistration));
             }
@@ -73,10 +79,10 @@ namespace URIS2026_ExamRegistration.Services
                 Status = new ExamRegistrationStatusVO(examRegistration.Status.Status)
             };
 
-            return _repository.Update(updated) ? ToConfirmationDTO(updated) : null;
+            return _repository.Update(updated) ? await ToConfirmationDTO(updated) : null;
         }
 
-        public ExamRegistrationConfirmationDTO? UpdateStatus(Guid id, ExamRegistrationStatusDTO status)
+        public async Task<ExamRegistrationConfirmationDTO?> UpdateStatus(Guid id, ExamRegistrationStatusDTO status)
         {
             var existing = _repository.GetById(id);
             if (existing is null || !_repository.UpdateStatus(id, new ExamRegistrationStatusVO(status.Status)))
@@ -85,10 +91,10 @@ namespace URIS2026_ExamRegistration.Services
             }
 
             var updated = _repository.GetById(id);
-            return updated is null ? null : ToConfirmationDTO(updated);
+            return updated is null ? null : await ToConfirmationDTO(updated);
         }
 
-        public ExamRegistrationConfirmationDTO? Delete(Guid id)
+        public async Task<ExamRegistrationConfirmationDTO?> Delete(Guid id)
         {
             var existing = _repository.GetById(id);
             if (existing is null || !_repository.Delete(id))
@@ -96,46 +102,46 @@ namespace URIS2026_ExamRegistration.Services
                 return null;
             }
 
-            return ToConfirmationDTO(existing);
+            return await ToConfirmationDTO(existing);
         }
 
-        public bool ReferencesExist(Guid studentId, Guid subjectId)
+        public async Task<bool> ReferencesExist(Guid studentId, Guid subjectId)
         {
-            var student = _studentService.GetById(studentId);
-            var subject = _subjectService.GetById(subjectId);
+            var student = await _studentService.GetById(studentId);
+            var subject = await _subjectService.GetById(subjectId);
             return student is not null && subject is not null;
         }
 
-        private ExamRegistrationDTO ToDTO(ExamRegistration examRegistration)
+        private async Task<ExamRegistrationDTO> ToDTO(ExamRegistration examRegistration)
         {
             return new ExamRegistrationDTO
             {
                 RegistrationDate = examRegistration.RegistrationDate,
-                Student = GetStudent(examRegistration.StudentId),
-                Subject = GetSubject(examRegistration.SubjectId),
+                Student = await GetStudent(examRegistration.StudentId),
+                Subject = await GetSubject(examRegistration.SubjectId),
                 Status = new ExamRegistrationStatusDTO { Status = examRegistration.Status.Status }
             };
         }
 
-        private ExamRegistrationConfirmationDTO ToConfirmationDTO(ExamRegistration examRegistration)
+        private async Task<ExamRegistrationConfirmationDTO> ToConfirmationDTO(ExamRegistration examRegistration)
         {
             return new ExamRegistrationConfirmationDTO
             {
                 RegistrationDate = examRegistration.RegistrationDate,
-                Student = GetStudent(examRegistration.StudentId),
-                Subject = GetSubject(examRegistration.SubjectId)
+                Student = await GetStudent(examRegistration.StudentId),
+                Subject = await GetSubject(examRegistration.SubjectId)
             };
         }
 
-        private StudentDTO GetStudent(Guid studentId)
+        private async Task<StudentDTO> GetStudent(Guid studentId)
         {
-            return _studentService.GetById(studentId)
+            return await _studentService.GetById(studentId)
                 ?? throw new InvalidOperationException($"Student '{studentId}' does not exist.");
         }
 
-        private SubjectDTO GetSubject(Guid subjectId)
+        private async Task<SubjectDTO> GetSubject(Guid subjectId)
         {
-            return _subjectService.GetById(subjectId)
+            return await _subjectService.GetById(subjectId)
                 ?? throw new InvalidOperationException($"Subject '{subjectId}' does not exist.");
         }
     }

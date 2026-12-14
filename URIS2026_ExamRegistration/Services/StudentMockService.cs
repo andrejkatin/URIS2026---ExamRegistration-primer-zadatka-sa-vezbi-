@@ -11,12 +11,14 @@ namespace URIS2026_ExamRegistration.Services
             (Guid.Parse("33333333-3333-3333-3333-333333333333"), new StudentDTO { IndexNumber = "IT 3/2024" })
         ];
 
-        public StudentDTO? GetById(Guid studentId)
+        public Task<StudentDTO?> GetById(Guid studentId)
         {
-            return _students
+            var student = _students
                 .Where(student => student.Id == studentId)
                 .Select(student => student.Student)
                 .FirstOrDefault();
+
+            return Task.FromResult(student);
         }
     }
 }

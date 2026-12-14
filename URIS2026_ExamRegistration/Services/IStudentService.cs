@@ -4,6 +4,6 @@ namespace URIS2026_ExamRegistration.Services
 {
     public interface IStudentService
     {
-        StudentDTO? GetById(Guid studentId);
+        Task<StudentDTO?> GetById(Guid studentId);
     }
 }

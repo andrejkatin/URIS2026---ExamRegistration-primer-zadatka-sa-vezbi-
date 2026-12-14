@@ -44,13 +44,22 @@ stanje obrisane prijave. Student i Subject se popunjavaju pozivom servisa Studen
 i SubjectId iz modela, kao i u ExamRegistrationDTO.
  
 ## Servisi Student i Subject
- 
-Pravi pozivi ka servisima Student i Subject nisu deo ovih vežbi. Za sada:
- 
-- IStudentService ima metodu `StudentDTO? GetById(Guid studentId)`.
-- ISubjectService ima metodu `SubjectDTO? GetById(Guid subjectId)`.
-- Implementacije StudentMockService i SubjectMockService vraćaju podatke iz in-memory liste, po Id.
-- Metoda vraća null ako student ili predmet ne postoji.
-- Kasnije se mock implementacija menja pravom (HttpClient).
-- Sve metode su za sada sinhrone.
- 
+
+Adrese servisa su u appsettings.json, sa kosom crtom na kraju: <!-- novo -->
+
+| Ključ | Značenje | <!-- novo -->
+|---|---| <!-- novo -->
+| Services:Student | osnovna adresa servisa Student | <!-- novo -->
+| Services:Subject | osnovna adresa servisa Subject | <!-- novo -->
+
+| Interfejs | Metoda | Poziv | <!-- novo -->
+|---|---|---| <!-- novo -->
+| IStudentService | `Task<StudentDTO?> GetByIdAsync(Guid studentId)` | GET api/students/{studentId} | <!-- izmenjeno -->
+| ISubjectService | `Task<SubjectDTO?> GetByIdAsync(Guid subjectId)` | GET api/subjects/{subjectId} | <!-- izmenjeno -->
+
+- Putanja poziva je relativna, bez kose crte na početku. <!-- novo -->
+- Ako servis vrati 404, metoda vraća null. <!-- novo -->
+- Ostali neuspešni odgovori i nedostupan servis se ne hvataju. ExamRegistration tada vraća 500. <!-- novo -->
+- Prave implementacije su StudentService i SubjectService (HttpClient). <!-- izmenjeno -->
+- StudentMockService i SubjectMockService ostaju za rad bez pokrenutih servisa i vraćaju podatke preko Task.FromResult. <!-- novo -->
+- Pozivi su asinhroni u kodu (async i await), ali je komunikacija sinhrona: ExamRegistration šalje zahtev i čeka odgovor (request/response). <!-- novo -->
