@@ -1,85 +1,82 @@
+using Microsoft.EntityFrameworkCore;
+using URIS2026_ExamRegistration.Data;
 using URIS2026_ExamRegistration.Models;
 
 namespace URIS2026_ExamRegistration.Repositories
 {
     public class ExamRegistrationRepository : IExamRegistrationRepository
     {
-        private readonly List<ExamRegistration> _examRegistrations =
-        [
-            new ExamRegistration
-            {
-                ExamRegistrationId = Guid.NewGuid(),
-                RegistrationDate = DateTime.UtcNow,
-                StudentId = Guid.Parse("11111111-1111-1111-1111-111111111111"),
-                SubjectId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
-                Status = new ExamRegistrationStatusVO("Pending")
-            },
-            new ExamRegistration
-            {
-                ExamRegistrationId = Guid.NewGuid(),
-                RegistrationDate = DateTime.UtcNow,
-                StudentId = Guid.Parse("22222222-2222-2222-2222-222222222222"),
-                SubjectId = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
-                Status = new ExamRegistrationStatusVO("Pending")
-            }
-        ];
+        private readonly ExamRegistrationContext _context;
 
-        public IEnumerable<ExamRegistration> GetAll()
+        public ExamRegistrationRepository(ExamRegistrationContext context)
         {
-            return _examRegistrations.ToList();
+            _context = context;
         }
 
-        public ExamRegistration? GetById(Guid id)
+        public async Task<IEnumerable<ExamRegistration>> GetAll()
         {
-            return _examRegistrations.FirstOrDefault(registration => registration.ExamRegistrationId == id);
+            return await _context.ExamRegistrations.ToListAsync();
         }
 
-        public void Add(ExamRegistration examRegistration)
+        public async Task<ExamRegistration?> GetById(Guid id)
         {
-            _examRegistrations.Add(examRegistration);
+            return await _context.ExamRegistrations.FirstOrDefaultAsync(registration => registration.ExamRegistrationId == id);
         }
 
-        public bool Update(ExamRegistration examRegistration)
+        public async Task Add(ExamRegistration examRegistration)
         {
-            var index = _examRegistrations.FindIndex(registration => registration.ExamRegistrationId == examRegistration.ExamRegistrationId);
-            if (index < 0)
+            _context.ExamRegistrations.Add(examRegistration);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<bool> Update(ExamRegistration examRegistration)
+        {
+            var existing = await _context.ExamRegistrations.FirstOrDefaultAsync(
+                registration => registration.ExamRegistrationId == examRegistration.ExamRegistrationId);
+            if (existing is null)
             {
                 return false;
             }
 
-            _examRegistrations[index] = examRegistration;
+            var entry = _context.Entry(existing);
+            entry.Property(registration => registration.RegistrationDate).CurrentValue = examRegistration.RegistrationDate;
+            entry.Property(registration => registration.StudentId).CurrentValue = examRegistration.StudentId;
+            entry.Property(registration => registration.SubjectId).CurrentValue = examRegistration.SubjectId;
+            entry.ComplexProperty(registration => registration.Status)
+                .Property(status => status.Status)
+                .CurrentValue = examRegistration.Status.Status;
+
+            await _context.SaveChangesAsync();
             return true;
         }
 
-        public bool UpdateStatus(Guid id, ExamRegistrationStatusVO status)
+        public async Task<bool> UpdateStatus(Guid id, ExamRegistrationStatusVO status)
         {
-            var index = _examRegistrations.FindIndex(registration => registration.ExamRegistrationId == id);
-            if (index < 0)
+            var existing = await _context.ExamRegistrations.FirstOrDefaultAsync(registration => registration.ExamRegistrationId == id);
+            if (existing is null)
             {
                 return false;
             }
 
-            var registration = _examRegistrations[index];
-            _examRegistrations[index] = new ExamRegistration
-            {
-                ExamRegistrationId = registration.ExamRegistrationId,
-                RegistrationDate = registration.RegistrationDate,
-                StudentId = registration.StudentId,
-                SubjectId = registration.SubjectId,
-                Status = status
-            };
+            _context.Entry(existing)
+                .ComplexProperty(registration => registration.Status)
+                .Property(value => value.Status)
+                .CurrentValue = status.Status;
+
+            await _context.SaveChangesAsync();
             return true;
         }
 
-        public bool Delete(Guid id)
+        public async Task<bool> Delete(Guid id)
         {
-            var index = _examRegistrations.FindIndex(registration => registration.ExamRegistrationId == id);
-            if (index < 0)
+            var existing = await _context.ExamRegistrations.FirstOrDefaultAsync(registration => registration.ExamRegistrationId == id);
+            if (existing is null)
             {
                 return false;
             }
 
-            _examRegistrations.RemoveAt(index);
+            _context.ExamRegistrations.Remove(existing);
+            await _context.SaveChangesAsync();
             return true;
         }
     }

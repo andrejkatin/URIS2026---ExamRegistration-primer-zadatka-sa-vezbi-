@@ -23,7 +23,7 @@ namespace URIS2026_ExamRegistration.Services
         public async Task<IEnumerable<ExamRegistrationDTO>> GetAll()
         {
             var registrations = new List<ExamRegistrationDTO>();
-            foreach (var examRegistration in _repository.GetAll())
+            foreach (var examRegistration in await _repository.GetAll())
             {
                 registrations.Add(await ToDTO(examRegistration));
             }
@@ -33,7 +33,7 @@ namespace URIS2026_ExamRegistration.Services
 
         public async Task<ExamRegistrationDTO?> GetById(Guid id)
         {
-            var examRegistration = _repository.GetById(id);
+            var examRegistration = await _repository.GetById(id);
             return examRegistration is null ? null : await ToDTO(examRegistration);
         }
 
@@ -53,13 +53,13 @@ namespace URIS2026_ExamRegistration.Services
                 Status = new ExamRegistrationStatusVO(examRegistration.Status.Status)
             };
 
-            _repository.Add(model);
+            await _repository.Add(model);
             return model.ExamRegistrationId;
         }
 
         public async Task<ExamRegistrationConfirmationDTO?> Update(Guid id, ExamRegistrationCreateDTO examRegistration)
         {
-            var existing = _repository.GetById(id);
+            var existing = await _repository.GetById(id);
             if (existing is null)
             {
                 return null;
@@ -79,25 +79,25 @@ namespace URIS2026_ExamRegistration.Services
                 Status = new ExamRegistrationStatusVO(examRegistration.Status.Status)
             };
 
-            return _repository.Update(updated) ? await ToConfirmationDTO(updated) : null;
+            return await _repository.Update(updated) ? await ToConfirmationDTO(updated) : null;
         }
 
         public async Task<ExamRegistrationConfirmationDTO?> UpdateStatus(Guid id, ExamRegistrationStatusDTO status)
         {
-            var existing = _repository.GetById(id);
-            if (existing is null || !_repository.UpdateStatus(id, new ExamRegistrationStatusVO(status.Status)))
+            var existing = await _repository.GetById(id);
+            if (existing is null || !await _repository.UpdateStatus(id, new ExamRegistrationStatusVO(status.Status)))
             {
                 return null;
             }
 
-            var updated = _repository.GetById(id);
+            var updated = await _repository.GetById(id);
             return updated is null ? null : await ToConfirmationDTO(updated);
         }
 
         public async Task<ExamRegistrationConfirmationDTO?> Delete(Guid id)
         {
-            var existing = _repository.GetById(id);
-            if (existing is null || !_repository.Delete(id))
+            var existing = await _repository.GetById(id);
+            if (existing is null || !await _repository.Delete(id))
             {
                 return null;
             }
